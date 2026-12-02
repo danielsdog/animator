@@ -1,0 +1,594 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #e1e7f6;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: clamp(180px, var(--code-width, 28%), min(65%, 720px));
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col,
+.app.code-hidden .code-divider { display: none; }
+
+.code-divider {
+  flex: 0 0 8px;
+  cursor: col-resize;
+  touch-action: none;
+  background: #222640;
+}
+
+.code-divider:hover,
+.code-divider:focus-visible,
+.code-divider:active { background: #8095cc; }
+
+.app.resizing-code { cursor: col-resize; user-select: none; }
+.app.resizing-code .code-editor,
+.app.resizing-code .canvas-area { pointer-events: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #ecf1fc;
+  font-weight: 650;
+  font-size: 16px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  --grid-line: #829cc11f;
+  --major-grid-line: #829cc134;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+.canvas-area[data-board-theme="Deep teal"] {
+  background: #092523;
+  --grid-line: #7bd8c026;
+  --major-grid-line: #7bd8c046;
+}
+
+.canvas-area[data-board-theme="Plum"] {
+  background: #25152e;
+  --grid-line: #d5a0e526;
+  --major-grid-line: #d5a0e546;
+}
+
+.canvas-area[data-board-theme="Charcoal"] {
+  background: #1d242b;
+  --grid-line: #d0dbe223;
+  --major-grid-line: #d0dbe245;
+}
+
+.canvas-area[data-board-theme="Peach"] {
+  background: #ffe1cf;
+  --grid-line: #995f4329;
+  --major-grid-line: #995f4350;
+  --board-text: #53291d;
+}
+
+.canvas-area[data-board-theme="Linen"] {
+  background: #f8f0dc;
+  --grid-line: #7f70472b;
+  --major-grid-line: #7f704751;
+  --board-text: #403519;
+}
+
+.canvas-area[data-board-theme="Mint"] {
+  background: #dff4e8;
+  --grid-line: #4b856c2b;
+  --major-grid-line: #4b856c55;
+  --board-text: #214e3e;
+}
+
+.canvas-area[data-board-theme="Lavender"] {
+  background: #eee5fb;
+  --grid-line: #7e649e2a;
+  --major-grid-line: #7e649e55;
+  --board-text: #4b3168;
+}
+
+.canvas-area[data-board-theme="Sky"] {
+  background: #e3f1ff;
+  --grid-line: #537a9b29;
+  --major-grid-line: #537a9b52;
+  --board-text: #284a66;
+}
+
+.canvas-area[data-board-theme="Cloud"] {
+  background: #f6f8fc;
+  --grid-line: #65728d26;
+  --major-grid-line: #65728d4a;
+  --board-text: #28354d;
+}
+.canvas-area[data-board-theme="Sand"] {
+  background: #f9e7bd;
+  --grid-line: #8f74372b;
+  --major-grid-line: #8f74374e;
+  --board-text: #4b3714;
+}
+.canvas-area[data-board-theme="Rose"] {
+  background: #fbe3ea;
+  --grid-line: #9f5f7825;
+  --major-grid-line: #9f5f784a;
+  --board-text: #5d3047;
+}
+.canvas-area[data-board-theme="Moss"] {
+  background: #20291b;
+  --grid-line: #b5ce8d26;
+  --major-grid-line: #b5ce8d49;
+}
+.canvas-area[data-board-theme="Night blue"] {
+  background: #101d38;
+  --grid-line: #9cbef729;
+  --major-grid-line: #9cbef751;
+}
+
+.canvas-area[data-controls-theme="Evergreen"] {
+  --controls-surface: #172d26;
+  --controls-field: #264538;
+  --controls-border: #5d846e;
+  --controls-accent: #a3ddb5;
+}
+.canvas-area[data-controls-theme="Raspberry"] {
+  --controls-surface: #351d30;
+  --controls-field: #55304d;
+  --controls-border: #956187;
+  --controls-accent: #ffb5df;
+}
+.canvas-area[data-controls-theme="Bronze"] {
+  --controls-surface: #322521;
+  --controls-field: #4c352e;
+  --controls-border: #947364;
+  --controls-accent: #ffd18e;
+}
+
+.output {
+  position: absolute;
+  inset: 0 0 auto;
+  max-height: 45%;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--board-text, #cfe3ff);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.playback-panel {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  right: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  width: 272px;
+  max-width: calc(100% - 24px);
+  max-height: 100%;
+  overflow: auto;
+  background: var(--controls-surface, #171d32);
+  border: 1px solid var(--controls-border, #414e70);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 8px 24px #0007;
+  font-size: 14px;
+}
+
+.board-pet-panel {
+  top: 12px;
+  left: 12px;
+  bottom: auto;
+  right: auto;
+  z-index: 2;
+  width: 244px;
+}
+
+.app.code-hidden .board-pet-panel { left: 54px; }
+.board-pet-panel.experimental-panel-disabled { display: none; }
+
+.board-pet-body {
+  display: grid;
+  grid-template-columns: 43px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 4px 0 2px;
+}
+
+.board-pet-readout {
+  color: #d8eccc;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#board-copy-count { color: #bac9e5; }
+.board-pet-panel[data-mood="concerned"] #board-performance { color: #f5d590; }
+.board-pet-panel[data-mood="sad"] #board-performance { color: #ffc0cd; }
+
+.sprout {
+  position: relative;
+  width: 42px;
+  height: 42px;
+}
+
+.sprout-leaves {
+  position: absolute;
+  top: 6px;
+  left: 18px;
+  width: 3px;
+  height: 15px;
+  background: #77b962;
+}
+
+.sprout-leaves::before,
+.sprout-leaves::after {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 12px;
+  background: #aee986;
+  clip-path: polygon(60% 0, 100% 0, 100% 50%, 80% 50%, 80% 75%, 40% 75%, 40% 100%, 0 100%, 0 50%, 20% 50%, 20% 25%, 60% 25%);
+}
+
+.sprout-leaves::before { left: -12px; top: 3px; transform: scaleX(-1); }
+.sprout-leaves::after { left: 3px; top: -3px; }
+
+.sprout-face {
+  position: absolute;
+  inset: 15px 3px 0;
+  background: linear-gradient(#c7ef9d 66.66%, #8dcf87 0);
+  clip-path: polygon(25% 0, 75% 0, 75% 11.11%, 91.66% 11.11%, 91.66% 22.22%, 100% 22.22%, 100% 77.77%, 91.66% 77.77%, 91.66% 88.88%, 75% 88.88%, 75% 100%, 25% 100%, 25% 88.88%, 8.33% 88.88%, 8.33% 77.77%, 0 77.77%, 0 22.22%, 8.33% 22.22%, 8.33% 11.11%, 25% 11.11%);
+}
+
+.sprout-face::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 3px;
+  height: 6px;
+  background: #21463b;
+  box-shadow: 15px 0 #21463b, -3px 6px #f9acb0, 18px 6px #f9acb0;
+}
+
+.sprout-face::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 15px;
+  width: 6px;
+  height: 3px;
+  background: #21463b;
+  box-shadow: -3px -3px #21463b, 3px -3px #21463b;
+}
+
+[data-mood="concerned"] .sprout-face::after {
+  top: 15px;
+  box-shadow: none;
+}
+
+[data-mood="sad"] .sprout-face::after {
+  top: 15px;
+  box-shadow: -3px 3px #21463b, 3px 3px #21463b;
+}
+
+[data-mood="sad"] .sprout-leaves { transform: translate(-3px, 3px); }
+
+.playback-handle {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+  font-weight: 650;
+}
+
+.playback-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.controls-collapsed > :not(.playback-header) { display: none; }
+
+.playback-handle::after {
+  content: "";
+  width: 18px;
+  height: 12px;
+  flex-shrink: 0;
+  background: radial-gradient(circle, #a4b2d4 1px, transparent 1.5px) 0 0 / 6px 6px;
+}
+
+.playback-handle:active { cursor: grabbing; }
+
+.playback-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 3px;
+}
+
+.playback-panel button,
+.playback-panel select {
+  min-height: 32px;
+  padding: 4px 7px;
+  color: inherit;
+  font: inherit;
+  background: var(--controls-field, #25304d);
+  border: 1px solid var(--controls-border, #536486);
+  border-radius: 8px;
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.playback-panel .play-button {
+  color: #101a2b;
+  background: var(--controls-accent, #a0c2ff);
+  border-color: var(--controls-accent, #a0c2ff);
+  font-weight: 650;
+}
+
+.playback-panel button:enabled:hover,
+.playback-panel select:hover { filter: brightness(1.2); }
+.playback-panel button:enabled:active { filter: brightness(0.9); }
+.playback-panel button:disabled { opacity: 0.55; cursor: default; }
+.playback-panel :focus-visible,
+.icon-btn:focus-visible { outline: 2px solid #acc9ff; outline-offset: 2px; }
+
+.slider-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.slider-value {
+  flex: 0 0 7ch;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #cfe0ff;
+  background: var(--controls-field, #263552);
+  border-radius: 6px;
+  line-height: 23px;
+}
+
+.timeline-time {
+  color: #cfe0ff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.playback-panel input[type="range"] {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--controls-accent, #a0c2ff);
+  cursor: pointer;
+}
+
+.playback-panel input[type="range"]:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.playback-panel select {
+  min-width: 0;
+  width: 100%;
+}
+
+.keep-speed {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  padding: 3px 0;
+  gap: 6px;
+  cursor: pointer;
+}
+.keep-speed input { accent-color: var(--controls-accent, #a0c2ff); }
+.library-message { overflow-wrap: anywhere; }
+
+.interactive-settings {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--controls-border, #414e70);
+}
+
+.placement-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.placement-option input { accent-color: var(--controls-accent, #a0c2ff); }
+
+.copy-timer { margin-left: 18px; }
+.placement-option:has(input:disabled) { opacity: 0.55; cursor: default; }
+.experimental-toggle { padding-block: 4px; }
+
+@media (max-width: 600px) {
+  .app { flex-direction: column; }
+  .code-col {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: 36%;
+    border-right: 0;
+    border-bottom: 1px solid #3a3a5e;
+  }
+  .playback-panel { max-height: calc(100% - 24px); }
+  .code-divider { display: none; }
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* The canvas covers the board. The renderer keeps the drawing's scale square. */
+.canvas {
+  --grid-spacing: calc(min(5cqw, 5cqh) * var(--board-zoom, 1) * var(--board-grid-step, 1));
+  --major-grid-spacing: calc(var(--grid-spacing) * 5);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    linear-gradient(90deg, transparent calc(50% - 0.5px), var(--major-grid-line) 0 calc(50% + 0.5px), transparent 0),
+    linear-gradient(transparent calc(50% - 0.5px), var(--major-grid-line) 0 calc(50% + 0.5px), transparent 0),
+    linear-gradient(90deg, transparent calc(50% - 0.5px), var(--grid-line) 0 calc(50% + 0.5px), transparent 0),
+    linear-gradient(transparent calc(50% - 0.5px), var(--grid-line) 0 calc(50% + 0.5px), transparent 0);
+  background-size:
+    var(--major-grid-spacing) var(--major-grid-spacing),
+    var(--major-grid-spacing) var(--major-grid-spacing),
+    var(--grid-spacing) var(--grid-spacing),
+    var(--grid-spacing) var(--grid-spacing);
+  background-position:
+    calc(50% + var(--board-pan-x, 0px)) calc(50% + var(--board-pan-y, 0px));
+  cursor: grab;
+  touch-action: none;
+}
+
+.interactive-canvas { cursor: crosshair; }
+.canvas[data-drawing-hit] { cursor: move; }
+.canvas[data-panning] { cursor: grabbing; }
+.canvas:focus-visible { outline: 2px solid #acc9ff; outline-offset: -2px; }
+
